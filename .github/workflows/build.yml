@@ -1,106 +1,107 @@
 name: Build GlikaVPN APK
 
 on:
-    workflow_dispatch:
+  workflow_dispatch:
 
-  env:
-    UPSTREAM_REPO: amnezia-vpn/amnezia-client
-    UPSTREAM_SHA: 83932d654fab005ced49f0b5e75ee6404b15f6a1
-    QT_VERSION: 6.10.3
-    QT_MODULES: qtremoteobjects qt5compat qtimageformats qtshadertools
-    NDK_VERSION: 27.0.11718014
-    MIN_SDK: 30
-    ABI: arm64-v8a
-    PATCH_DIR: glika/glika-pkg/patch
+env:
+  UPSTREAM_REPO: amnezia-vpn/amnezia-client
+  UPSTREAM_SHA: 83932d654fab005ced49f0b5e75ee6404b15f6a1
+  QT_VERSION: 6.10.3
+  QT_MODULES: qtremoteobjects qt5compat qtimageformats qtshadertools
+  NDK_VERSION: 27.0.11718014
+  MIN_SDK: 30
+  ABI: arm64-v8a
+  PATCH_DIR: glika/glika-pkg/patch
 
-  jobs:
-    build:
-      runs-on: ubuntu-24.04
-      timeout-minutes: 170
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
 
-      steps:
-        - name: Checkout patch
-          uses: actions/checkout@v4
-          with:
-            path: glika
+    steps:
+      - name: Checkout patch
+        uses: actions/checkout@v4
+        with:
+          path: glika
 
-        - name: Checkout upstream Amnezia
-          uses: actions/checkout@v4
-          with:
-            repository: ${{ env.UPSTREAM_REPO }}
-            ref: ${{ env.UPSTREAM_SHA }}
-            submodules: true
-            path: src
+      - name: Checkout upstream Amnezia
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_SHA }}
+          submodules: true
+          path: src
 
-        - name: Apply GlikaVPN patch
-          working-directory: src
-          run: |
-            ls -R ../glika/glika-pkg | head -30
-            git apply ../${PATCH_DIR}/glika.patch
-            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-              cp ../${PATCH_DIR}/icons/mipmap-$d/ic_launcher_foreground.png client/android/res/mipmap-$d/
-            done
-            git status --short
+      - name: Apply GlikaVPN patch
+        working-directory: src
+        run: |
+          ls -R ../glika/glika-pkg | head -30
+          git apply ../${PATCH_DIR}/glika.patch
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp ../${PATCH_DIR}/icons/mipmap-$d/ic_launcher_foreground.png client/android/res/mipmap-$d/
+          done
+          git status --short
 
-        - name: Install desktop Qt
-          uses: jurplel/install-qt-action@v4
-          with:
-            version: ${{ env.QT_VERSION }}
-            host: linux
-            target: desktop
-            arch: linux_gcc_64
-            modules: ${{ env.QT_MODULES }}
-            dir: ${{ runner.temp }}
+      - name: Install desktop Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: ${{ env.QT_MODULES }}
+          dir: ${{ runner.temp }}
 
-        - name: Install Android Qt
-          uses: jurplel/install-qt-action@v4
-          with:
-            version: ${{ env.QT_VERSION }}
-            host: all_os
-            target: android
-            arch: android_arm64_v8a
-            modules: ${{ env.QT_MODULES }}
-            dir: ${{ runner.temp }}
-        - uses: actions/setup-java@v4
-          with:
-            distribution: temurin
-            java-version: '17'
+      - name: Install Android Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: all_os
+          target: android
+          arch: android_arm64_v8a
+          modules: ${{ env.QT_MODULES }}
+          dir: ${{ runner.temp }}
 
-        - uses: android-actions/setup-android@v3
-          with:
-            packages: "platforms;android-${{ env.MIN_SDK }} ndk;${{env.NDK_VERSION }}"
-            
-        - uses: actions/setup-python@v5
-          with:
-            python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-        - name: Install conan
-          run: pip install "conan==2.28.0"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-${{ env.MIN_SDK }} ndk;${{ env.NDK_VERSION }}"
 
-        - name: Decode keystore
-          env:
-            KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          run: echo "$KEYSTORE_BASE64" | base64 --decode >"$RUNNER_TEMP/glika.keystore"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-        - name: Build APK
-          working-directory: src
-          env:
-            QT_INSTALL_DIR: ${{ runner.temp }}
-            APP_ANDROID_MIN_SDK: ${{ env.MIN_SDK }}
-            QT_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/glika.keystore
-            QT_ANDROID_KEYSTORE_ALIAS: glika
-            QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-            QT_ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          run: deploy/build.sh -t android --sign --abi ${{ env.ABI }}
+      - name: Install conan
+        run: pip install "conan==2.28.0"
 
-        - name: Collect APK
-          run: |
-            mkdir -p out
-            find src/deploy/build -name '*.apk' -print -exec cp {} out/ \;
-            ls -l out
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/glika.keystore"
 
-        - uses: actions/upload-artifact@v4
-          with:
-            name: GlikaVPN-apk
-            path: out/*.apk
-            if-no-files-found: error
+      - name: Build APK
+        working-directory: src
+        env:
+          QT_INSTALL_DIR: ${{ runner.temp }}
+          APP_ANDROID_MIN_SDK: ${{ env.MIN_SDK }}
+          QT_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/glika.keystore
+          QT_ANDROID_KEYSTORE_ALIAS: glika
+          QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          QT_ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: deploy/build.sh -t android --sign --abi ${{ env.ABI }}
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          find src/deploy/build -name '*.apk' -print -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlikaVPN-apk
+          path: out/*.apk
+          if-no-files-found: error
