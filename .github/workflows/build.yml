@@ -34,7 +34,7 @@ jobs:
       - name: Apply GlikaVPN patch
         working-directory: src
         run: |
-          git apply ../glika/patch/glika.patch
+          git apply ../glika/glika-pkg/patch/glika.patch
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp ../glika/patch/icons/mipmap-$d/ic_launcher_foreground.png client/android/res/mipmap-$d/
           done
