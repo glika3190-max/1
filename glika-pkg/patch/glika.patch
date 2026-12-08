@@ -1,0 +1,50 @@
+diff --git a/client/android/build.gradle.kts b/client/android/build.gradle.kts
+index 03c3cf1..c7a66bb 100644
+--- a/client/android/build.gradle.kts
++++ b/client/android/build.gradle.kts
+@@ -37,7 +37,7 @@ android {
+     val abiList = qtTargetAbiList.split(",")
+ 
+     defaultConfig {
+-        applicationId = "org.amnezia.vpn"
++        applicationId = "ru.glika.vpn"
+         targetSdk = qtTargetSdkVersion.toInt()
+ 
+         // keeps language resources for only the locales specified below
+diff --git a/client/android/res/drawable/ic_launcher_background.xml b/client/android/res/drawable/ic_launcher_background.xml
+index 4e330d6..90879a3 100644
+--- a/client/android/res/drawable/ic_launcher_background.xml
++++ b/client/android/res/drawable/ic_launcher_background.xml
+@@ -4,7 +4,7 @@
+     <gradient
+         android:type="linear"
+         android:angle="135"
+-        android:startColor="#2A2A2E"
+-        android:centerColor="#17171A"
+-        android:endColor="#0E0E11" />
++        android:startColor="#0A1433"
++        android:centerColor="#070D24"
++        android:endColor="#050B1F" />
+ </shape>
+diff --git a/client/cmake/branding/android.cmake b/client/cmake/branding/android.cmake
+index d28c8f2..b236364 100644
+--- a/client/cmake/branding/android.cmake
++++ b/client/cmake/branding/android.cmake
+@@ -1,3 +1,3 @@
+ if(NOT CLIENT_ANDROID_PACKAGE)
+-    set(CLIENT_ANDROID_PACKAGE "org.amnezia.vpn" CACHE STRING "Android package name for Play Store version lookup")
++    set(CLIENT_ANDROID_PACKAGE "ru.glika.vpn" CACHE STRING "Android package name for Play Store version lookup")
+ endif()
+diff --git a/client/cmake/branding/common.cmake b/client/cmake/branding/common.cmake
+index 13c59e3..f7387d8 100644
+--- a/client/cmake/branding/common.cmake
++++ b/client/cmake/branding/common.cmake
+@@ -2,7 +2,7 @@ if(NOT CLIENT_TARGET_NAME)
+     set(CLIENT_TARGET_NAME "AmneziaVPN" CACHE STRING "Client executable target name")
+ endif()
+ if(NOT CLIENT_APPLICATION_NAME)
+-    set(CLIENT_APPLICATION_NAME "AmneziaVPN" CACHE STRING "Application display and executable name")
++    set(CLIENT_APPLICATION_NAME "GlikaVPN" CACHE STRING "Application display and executable name")
+ endif()
+ if(NOT CLIENT_SERVICE_NAME)
+     set(CLIENT_SERVICE_NAME "AmneziaVPN-service" CACHE STRING "Service executable name")
